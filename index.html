@@ -1,64 +1,27 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d71920">
-<title>Open BD - Work • Earn • Grow</title>
+<title>Open BD</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f5f5f5;
- color:#222;
-}
-header{
- background:#d71920;
- color:white;
- text-align:center;
- padding:28px 15px;
-}
-header h1{font-size:34px;margin:0}
-header p{margin:8px 0 0}
-main{max-width:520px;margin:auto;padding:16px}
-.card{
- background:white;
- padding:20px;
- margin:15px 0;
- border-radius:14px;
- box-shadow:0 3px 12px #ddd;
-}
-h2{color:#d71920;margin-top:0}
-button{
- width:100%;
- padding:14px;
- border:0;
- border-radius:9px;
- background:#d71920;
- color:white;
- font-size:16px;
- margin-top:10px;
-}
-input{
- width:100%;
- padding:13px;
- border:1px solid #ddd;
- border-radius:8px;
- margin:7px 0;
- font-size:15px;
-}
-footer{text-align:center;padding:22px;color:#777}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
+header{background:#d71920;color:white;text-align:center;padding:25px}
+main{max-width:500px;margin:auto;padding:15px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 2px 10px #ddd}
+h2{color:#d71920}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:8px}
+button{width:100%;padding:13px;background:#d71920;color:white;border:0;border-radius:8px;margin-top:10px;font-size:16px}
+#message{white-space:pre-wrap;color:#333}
 </style>
 </head>
 <body>
-
 <header>
 <h1>Open BD</h1>
 <p>Work • Earn • Grow</p>
 </header>
-
 <main>
 <div class="card">
 <h2>স্বাগতম Open BD-তে!</h2>
@@ -75,27 +38,117 @@ footer{text-align:center;padding:22px;color:#777}
 
 <div class="card">
 <h2>Registration</h2>
-<input type="text" placeholder="আপনার নাম">
-<input type="email" placeholder="ইমেইল">
-<input type="password" placeholder="পাসওয়ার্ড">
-<button onclick="alert('Registration এখনো চালু হয়নি।')">
-Create Account
-</button>
+<input id="name" placeholder="আপনার নাম">
+<input id="regEmail" type="email" placeholder="ইমেইল">
+<input id="regPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="registerBtn">Create Account</button>
 </div>
 
 <div class="card">
 <h2>Login</h2>
-<input type="email" placeholder="ইমেইল">
-<input type="password" placeholder="পাসওয়ার্ড">
-<button onclick="alert('Login এখনো চালু হয়নি।')">
-Login
-</button>
+<input id="loginEmail" type="email" placeholder="ইমেইল">
+<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn">Login</button>
+<button id="logoutBtn" hidden>Logout</button>
+</div>
+
+<div class="card">
+<h2>অ্যাকাউন্টের অবস্থা</h2>
+<p id="message">এখনো Login করা হয়নি।</p>
 </div>
 </main>
 
-<footer>
-© 2026 Open BD | Work • Earn • Grow
-</footer>
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBIFQcf3UrOwyJXjwmbokbNfGI6N1794Ks",
+ authDomain: "opne-bd.firebaseapp.com",
+ projectId: "opne-bd",
+ storageBucket: "opne-bd.firebasestorage.app",
+ messagingSenderId: "456330240647",
+ appId: "1:456330240647:web:99367c97f07b2ebbc74e22",
+ measurementId: "G-ZNR7NBD0SG"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const message = document.getElementById("message");
+
+document.getElementById("registerBtn").onclick = async () => {
+ const name = document.getElementById("name").value.trim();
+ const email = document.getElementById("regEmail").value.trim();
+ const password = document.getElementById("regPassword").value;
+
+ if (!name || !email || !password) {
+  message.textContent = "সব ঘর পূরণ করুন।";
+  return;
+ }
+
+ if (password.length < 6) {
+  message.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  return;
+ }
+
+ try {
+  message.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+  const result = await createUserWithEmailAndPassword(auth,email,password);
+  await setDoc(doc(db,"users",result.user.uid),{
+   name:name,
+   email:result.user.email,
+   createdAt:serverTimestamp()
+  });
+  message.textContent = "Registration সফল হয়েছে!";
+ } catch(error) {
+  message.textContent = "সমস্যা: " + error.message;
+ }
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+ const email = document.getElementById("loginEmail").value.trim();
+ const password = document.getElementById("loginPassword").value;
+
+ try {
+  message.textContent = "Login হচ্ছে...";
+  await signInWithEmailAndPassword(auth,email,password);
+  message.textContent = "Login সফল হয়েছে!";
+ } catch(error) {
+  message.textContent = "সমস্যা: " + error.message;
+ }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+ await signOut(auth);
+};
+
+onAuthStateChanged(auth,user => {
+ document.getElementById("logoutBtn").hidden = !user;
+ if(user) {
+  message.textContent = "Login করা আছে: " + user.email;
+ } else {
+  message.textContent = "এখনো Login করা হয়নি।";
+ }
+});
+</script>
+<footer style="text-align:center;padding:20px;color:#777">
+© 2026 Open BD
+</footer>
 </body>
 </html>
