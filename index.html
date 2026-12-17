@@ -4,16 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d71920">
-<title>Open BD</title>
+<title>Open BD Dashboard</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
-header{background:#d71920;color:white;text-align:center;padding:25px}
-main{max-width:500px;margin:auto;padding:15px}
-.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 2px 10px #ddd}
-h2{color:#d71920}
+header{background:#d71920;color:white;text-align:center;padding:22px}
+main{max-width:550px;margin:auto;padding:14px}
+.card{background:white;padding:18px;margin:14px 0;border-radius:13px;box-shadow:0 2px 9px #ddd}
+h2{color:#d71920;margin-top:0}
 input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:8px}
-button{width:100%;padding:13px;background:#d71920;color:white;border:0;border-radius:8px;margin-top:10px;font-size:16px}
+button,.link{display:block;width:100%;padding:13px;background:#d71920;color:white;border:0;border-radius:8px;margin-top:10px;font-size:15px;text-align:center;text-decoration:none}
+.secondary{background:#555}
+.task{border:1px solid #ddd;border-radius:9px;padding:12px;margin:12px 0}
+.muted{color:#666;font-size:14px}
 #message{white-space:pre-wrap;color:#333}
 </style>
 </head>
@@ -22,59 +25,86 @@ button{width:100%;padding:13px;background:#d71920;color:white;border:0;border-ra
 <h1>Open BD</h1>
 <p>Work • Earn • Grow</p>
 </header>
+
 <main>
-<div class="card">
-<h2>স্বাগতম Open BD-তে!</h2>
-<p>দক্ষতা শিখুন, কাজ করুন এবং নিজের উন্নতির পথে এগিয়ে যান।</p>
+<div id="authArea">
+ <div class="card">
+  <h2>স্বাগতম Open BD-তে!</h2>
+  <p>দক্ষতা শিখুন, কাজ করুন এবং নিজের উন্নতির পথে এগিয়ে যান।</p>
+ </div>
+
+ <div class="card">
+  <h2>Registration</h2>
+  <input id="name" placeholder="আপনার নাম">
+  <input id="regEmail" type="email" placeholder="ইমেইল">
+  <input id="regPassword" type="password" placeholder="পাসওয়ার্ড">
+  <button id="registerBtn">Create Account</button>
+ </div>
+
+ <div class="card">
+  <h2>Login</h2>
+  <input id="loginEmail" type="email" placeholder="ইমেইল">
+  <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+  <button id="loginBtn">Login</button>
+ </div>
+</div>
+
+<div id="dashboard" hidden>
+ <div class="card">
+  <h2>স্বাগতম, <span id="userName">সদস্য</span>!</h2>
+  <p id="userEmail" class="muted"></p>
+  <p>আপনি Open BD-তে Login করেছেন।</p>
+  <button id="logoutBtn" class="secondary">Logout</button>
+ </div>
+
+ <div class="card">
+  <h2>আমার Dashboard</h2>
+  <p>📋 কাজের তালিকা</p>
+  <p>📤 কাজ জমা</p>
+  <p>📊 কাজ জমার ইতিহাস</p>
+  <p>👤 আমার অ্যাকাউন্ট</p>
+  <p class="muted">আয়ের হিসাব ও উত্তোলন এখনো চালু হয়নি।</p>
+ </div>
+
+ <div class="card">
+  <h2>কাজের তালিকা</h2>
+  <div id="tasks"><p class="muted">কাজের তালিকা লোড হচ্ছে...</p></div>
+ </div>
+
+ <div class="card">
+  <h2>আমার জমা দেওয়া কাজ</h2>
+  <div id="history"><p class="muted">তথ্য লোড হচ্ছে...</p></div>
+ </div>
+
+ <div class="card">
+  <h2>Support Center</h2>
+  <p>সাহায্যের জন্য আমাদের সাপোর্টে যোগাযোগ করুন।</p>
+  <a class="link" href="https://t.me/+8_KVKz-g6nMzYWNl" target="_blank" rel="noopener">Telegram Support</a>
+ </div>
 </div>
 
 <div class="card">
-<h2>আমাদের সুবিধা</h2>
-<p>✓ কাজের তালিকা</p>
-<p>✓ কাজ জমা দেওয়ার সুবিধা</p>
-<p>✓ কাজ যাচাইয়ের ব্যবস্থা</p>
-<p>✓ কাজের হিসাব</p>
-</div>
-
-<div class="card">
-<h2>Registration</h2>
-<input id="name" placeholder="আপনার নাম">
-<input id="regEmail" type="email" placeholder="ইমেইল">
-<input id="regPassword" type="password" placeholder="পাসওয়ার্ড">
-<button id="registerBtn">Create Account</button>
-</div>
-
-<div class="card">
-<h2>Login</h2>
-<input id="loginEmail" type="email" placeholder="ইমেইল">
-<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
-<button id="loginBtn">Login</button>
-<button id="logoutBtn" hidden>Logout</button>
-</div>
-
-<div class="card">
-<h2>অ্যাকাউন্টের অবস্থা</h2>
-<p id="message">এখনো Login করা হয়নি।</p>
+ <p id="message">Open BD-তে স্বাগতম।</p>
 </div>
 </main>
+
+<footer style="text-align:center;padding:20px;color:#777">
+© 2026 Open BD
+</footer>
 
 <script type="module">
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
+ getAuth, createUserWithEmailAndPassword,
+ signInWithEmailAndPassword, signOut,
  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
- getFirestore,
- doc,
- setDoc,
- serverTimestamp
+ getFirestore, doc, setDoc, serverTimestamp,
+ collection, query, where, getDocs, addDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -101,7 +131,6 @@ document.getElementById("registerBtn").onclick = async () => {
   message.textContent = "সব ঘর পূরণ করুন।";
   return;
  }
-
  if (password.length < 6) {
   message.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
   return;
@@ -124,31 +153,139 @@ document.getElementById("registerBtn").onclick = async () => {
 document.getElementById("loginBtn").onclick = async () => {
  const email = document.getElementById("loginEmail").value.trim();
  const password = document.getElementById("loginPassword").value;
-
  try {
   message.textContent = "Login হচ্ছে...";
   await signInWithEmailAndPassword(auth,email,password);
-  message.textContent = "Login সফল হয়েছে!";
  } catch(error) {
   message.textContent = "সমস্যা: " + error.message;
  }
 };
 
 document.getElementById("logoutBtn").onclick = async () => {
- await signOut(auth);
+ try {
+  await signOut(auth);
+  message.textContent = "আপনি Logout করেছেন।";
+ } catch(error) {
+  message.textContent = "সমস্যা: " + error.message;
+ }
 };
 
-onAuthStateChanged(auth,user => {
- document.getElementById("logoutBtn").hidden = !user;
- if(user) {
-  message.textContent = "Login করা আছে: " + user.email;
+async function loadDashboard(user) {
+ document.getElementById("authArea").hidden = true;
+ document.getElementById("dashboard").hidden = false;
+ document.getElementById("userEmail").textContent = user.email || "";
+
+ try {
+  const profile = await getDocs(query(
+   collection(db,"users"),
+   where("__name__","==",user.uid)
+  ));
+  if (!profile.empty) {
+   document.getElementById("userName").textContent =
+    profile.docs[0].data().name || "সদস্য";
+  }
+ } catch(error) {
+  document.getElementById("userName").textContent = "সদস্য";
+ }
+
+ await loadTasks(user);
+ await loadHistory(user);
+}
+
+async function loadTasks(user) {
+ const area = document.getElementById("tasks");
+ area.textContent = "কাজ খোঁজা হচ্ছে...";
+
+ try {
+  const result = await getDocs(query(
+   collection(db,"tasks"),
+   where("published","==",true)
+  ));
+
+  area.replaceChildren();
+
+  if (result.empty) {
+   area.textContent = "এখনো কোনো কাজ প্রকাশ করা হয়নি।";
+   return;
+  }
+
+  result.forEach(taskDoc => {
+   const task = taskDoc.data();
+   const card = document.createElement("div");
+   card.className = "task";
+
+   const title = document.createElement("h3");
+   title.textContent = task.title || "নতুন কাজ";
+
+   const description = document.createElement("p");
+   description.textContent = task.description || "বিস্তারিত দেওয়া হয়নি।";
+
+   const btn = document.createElement("button");
+   btn.textContent = "কাজ জমা দিন";
+   btn.onclick = async () => {
+    try {
+     btn.disabled = true;
+     btn.textContent = "জমা হচ্ছে...";
+     await addDoc(collection(db,"submissions"),{
+      taskId:taskDoc.id,
+      userId:user.uid,
+      status:"pending",
+      createdAt:serverTimestamp()
+     });
+     message.textContent = "কাজ জমা হয়েছে। যাচাইয়ের অপেক্ষায় আছে।";
+     await loadHistory(user);
+    } catch(error) {
+     message.textContent = "জমা দেওয়া যায়নি: " + error.message;
+     btn.disabled = false;
+     btn.textContent = "কাজ জমা দিন";
+    }
+   };
+
+   card.append(title,description,btn);
+   area.append(card);
+  });
+ } catch(error) {
+  area.textContent = "কাজ লোড করা যায়নি: " + error.message;
+ }
+}
+
+async function loadHistory(user) {
+ const area = document.getElementById("history");
+ area.textContent = "তথ্য লোড হচ্ছে...";
+
+ try {
+  const result = await getDocs(query(
+   collection(db,"submissions"),
+   where("userId","==",user.uid)
+  ));
+
+  area.replaceChildren();
+
+  if (result.empty) {
+   area.textContent = "আপনি এখনো কোনো কাজ জমা দেননি।";
+   return;
+  }
+
+  result.forEach(item => {
+   const p = document.createElement("p");
+   p.textContent = "কাজ: " + item.data().taskId +
+    " | অবস্থা: " + (item.data().status || "অপেক্ষমাণ");
+   area.append(p);
+  });
+ } catch(error) {
+  area.textContent = "ইতিহাস লোড করা যায়নি: " + error.message;
+ }
+}
+
+onAuthStateChanged(auth, async user => {
+ if (user) {
+  await loadDashboard(user);
+  message.textContent = "আপনি Open BD-তে Login করেছেন।";
  } else {
-  message.textContent = "এখনো Login করা হয়নি।";
+  document.getElementById("authArea").hidden = false;
+  document.getElementById("dashboard").hidden = true;
  }
 });
 </script>
-<footer style="text-align:center;padding:20px;color:#777">
-© 2026 Open BD
-</footer>
 </body>
 </html>
