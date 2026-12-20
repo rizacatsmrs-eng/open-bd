@@ -1,151 +1,368 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d71920">
+<title>Open BD</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
+header{background:#d71920;color:white;text-align:center;padding:18px 10px}
+header h1{margin:0;font-size:27px}
+header p{margin:6px 0 0}
+.container{max-width:900px;margin:auto;padding:12px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #00000012}
+h2{font-size:19px;margin-top:5px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
+button{background:#d71920;color:white;border:0;padding:12px 16px;border-radius:7px;font-size:15px;cursor:pointer;margin:3px}
+button.secondary{background:#555}
+button.green{background:#168344}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.message{padding:10px;margin:10px 0;border-radius:7px}
+.error{background:#ffe3e3;color:#a00000}
+.success{background:#e0ffe9;color:#075c27}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{background:white;border:1px solid #eee;border-radius:9px;padding:10px;overflow:hidden}
+.product img{width:100%;height:150px;object-fit:cover;border-radius:7px;background:#eee}
+.product h3{font-size:16px;margin:8px 0}
+.price{color:#d71920;font-weight:bold}
+.small{font-size:13px;color:#666}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+nav button{flex:1;min-width:90px}
+.item{border-bottom:1px solid #eee;padding:10px 0}
+footer{text-align:center;padding:20px;color:#666}
+#imagePreview{width:160px;max-height:200px;object-fit:contain;display:none;border-radius:8px;margin:8px 0}
+@media(min-width:600px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>OPEN BD</h1>
+<p>Shop • Work • Grow</p>
+</header>
+
+<div class="container">
+<div id="message"></div>
+
+<section id="authSection" class="card">
+<h2>লগইন করুন</h2>
+<input id="loginEmail" type="email" placeholder="আপনার Gmail">
+<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn">লগইন</button>
+
+<hr>
+
+<h2>নতুন অ্যাকাউন্ট তৈরি</h2>
+<input id="regName" placeholder="আপনার নাম">
+<input id="regEmail" type="email" placeholder="Gmail">
+<input id="regPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড">
+<button id="registerBtn">রেজিস্ট্রেশন</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>স্বাগতম, <span id="userName">সদস্য</span></h2>
+<p id="userEmail"></p>
+<p id="approvalText"></p>
+<button id="logoutBtn" class="secondary">লগআউট</button>
+</div>
+
+<nav>
+<button onclick="showPanel('shopPanel')">পণ্য</button>
+<button onclick="showPanel('ordersPanel')">আমার অর্ডার</button>
+<button onclick="showPanel('withdrawPanel')">উত্তোলন</button>
+<button onclick="showPanel('supportPanel')">সাপোর্ট</button>
+</nav>
+
+<div id="shopPanel" class="card">
+<h2>আমাদের পণ্য</h2>
+<select id="categoryFilter">
+<option value="">সব ক্যাটাগরি</option>
+<option value="বোরকা ও হিজাব">বোরকা ও হিজাব</option>
+<option value="শাড়ি ও পোশাক">শাড়ি ও পোশাক</option>
+<option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
+<option value="ঘড়ি ও এক্সেসরিজ">ঘড়ি ও এক্সেসরিজ</option>
+<option value="কসমেটিকস">কসমেটিকস</option>
+<option value="ব্যাগ ও জুতা">ব্যাগ ও জুতা</option>
+<option value="অন্যান্য">অন্যান্য</option>
+</select>
+<div id="productList" class="product-grid"></div>
+</div>
+
+<div id="ordersPanel" class="card hidden">
+<h2>আমার অর্ডার</h2>
+<div id="myOrders">কোনো অর্ডার নেই।</div>
+</div>
+
+<div id="withdrawPanel" class="card hidden">
+<h2>উত্তোলনের আবেদন</h2>
+<p class="small">ন্যূনতম ৳২৫০ এবং সর্বোচ্চ ৳৫০,০০০। আবেদন অ্যাডমিন যাচাই করবেন।</p>
+<input id="withdrawAmount" type="number" placeholder="টাকার পরিমাণ">
+<select id="withdrawMethod">
+<option value="bkash">বিকাশ</option>
+<option value="nagad">নগদ</option>
+</select>
+<input id="withdrawNumber" type="tel" placeholder="বিকাশ/নগদ নম্বর">
+<button id="withdrawBtn">আবেদন জমা দিন</button>
+<h3>আমার আবেদন</h3>
+<div id="myWithdrawals"></div>
+</div>
+
+<div id="supportPanel" class="card hidden">
+<h2>সাপোর্ট সেন্টার</h2>
+<p>কোনো সমস্যা হলে যোগাযোগ করুন।</p>
+<p><a href="https://t.me/+8_KVKz-g6nMzYWNl" target="_blank">Telegram Support</a></p>
+<p><a href="https://wa.me/8801888151474" target="_blank">WhatsApp Support</a></p>
+</div>
+</section>
+
+<section id="adminPanel" class="hidden">
+<div class="card">
+<h2>অ্যাডমিন প্যানেল</h2>
+<p>Open BD Admin</p>
+<button id="adminLogoutBtn" class="secondary">লগআউট</button>
+</div>
+
+<nav>
+<button onclick="showPanel('adminProductPanel')">পণ্য যোগ</button>
+<button onclick="showPanel('adminMemberPanel')">সদস্য</button>
+<button onclick="showPanel('adminWithdrawPanel')">উত্তোলন</button>
+</nav>
+
+<div id="adminProductPanel" class="card">
+<h2>নতুন পণ্য যোগ করুন</h2>
+<input id="productName" placeholder="পণ্যের নাম">
+<input id="productPrice" type="number" min="1" placeholder="পণ্যের দাম">
+
+<select id="productCategory">
+<option value="বোরকা ও হিজাব">বোরকা ও হিজাব</option>
+<option value="শাড়ি ও পোশাক">শাড়ি ও পোশাক</option>
+<option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
+<option value="ঘড়ি ও এক্সেসরিজ">ঘড়ি ও এক্সেসরিজ</option>
+<option value="কসমেটিকস">কসমেটিকস</option>
+<option value="ব্যাগ ও জুতা">ব্যাগ ও জুতা</option>
+<option value="অন্যান্য">অন্যান্য</option>
+</select>
+
+<label for="productFile">ফোনের গ্যালারি থেকে ছবি নির্বাচন করুন</label>
+<input id="productFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="imagePreview" alt="ছবির প্রিভিউ">
+
+<p class="small">অথবা আগে থেকে অনলাইনে থাকা ছবির URL দিতে পারো।</p>
+<input id="productImage" type="url" placeholder="পণ্যের ছবির URL">
+
+<textarea id="productDescription" placeholder="পণ্যের বিবরণ"></textarea>
+
+<button id="addProductBtn">পণ্য প্রকাশ করুন</button>
+<p id="uploadStatus" class="small"></p>
+</div>
+
+<div id="adminMemberPanel" class="card hidden">
+<h2>সদস্য অনুমোদন</h2>
+<div id="memberList"></div>
+</div>
+
+<div id="adminWithdrawPanel" class="card hidden">
+<h2>উত্তোলনের আবেদনসমূহ</h2>
+<div id="adminWithdrawals"></div>
+</div>
+</section>
+</div>
+
+<footer>Open BD © 2026</footer>
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- addDoc,
- getDocs,
- getDoc,
- doc,
- setDoc,
- updateDoc,
- query,
- where,
- orderBy,
- serverTimestamp
+ getFirestore,collection,addDoc,getDocs,getDoc,
+ doc,setDoc,updateDoc,query,where,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
- apiKey: "AIzaSyBIFQcf3UrOwyJXjwmbokbNfGI6N1794Ks",
- authDomain: "opne-bd.firebaseapp.com",
- projectId: "opne-bd",
- storageBucket: "opne-bd.firebasestorage.app",
- messagingSenderId: "456330240647",
- appId: "1:456330240647:web:99367c97f07b2ebbc74e22",
- measurementId: "G-ZNR7NBD0SG"
+const firebaseConfig={
+ apiKey:"AIzaSyBIFQcf3UrOwyJXjwmbokNfGI6N1794Ks",
+ authDomain:"opne-bd.firebaseapp.com",
+ projectId:"opne-bd",
+ storageBucket:"opne-bd.firebasestorage.app",
+ messagingSenderId:"456330240647",
+ appId:"1:456330240647:web:99367c97f07b2ebbc74e22",
+ measurementId:"G-ZNR7NBD0SG"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const ADMIN_EMAIL = "rizacatsmrs@gmail.com";
-const WHATSAPP = "8801888151474";
+const ADMIN_EMAIL="rizacatsmrs@gmail.com";
+const WHATSAPP="8801888151474";
 
-const $ = id => document.getElementById(id);
+// Cloudinary settings
+const CLOUDINARY_CLOUD_NAME="ckx17ip2";
+const CLOUDINARY_UPLOAD_PRESET="YOUR_UNSIGNED_UPLOAD_PRESET";
 
-let currentUser = null;
-let isAdmin = false;
-let isApproved = false;
+const $=id=>document.getElementById(id);
 
-function message(text, type="success"){
- $("message").innerHTML =
- `<div class="message ${type}">${text}</div>`;
+let currentUser=null;
+let isAdmin=false;
+let isApproved=false;
+
+function message(text,type="success"){
+ $("message").textContent="";
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ $("message").appendChild(div);
 }
 
-window.showPanel = function(id){
+window.showPanel=function(id){
  document.querySelectorAll(
- "#dashboard > .card, #adminPanel > .card"
+ "#dashboard > .card,#adminPanel > .card"
  ).forEach(el=>el.classList.add("hidden"));
-
- const panel = $(id);
- if(panel) panel.classList.remove("hidden");
+ const panel=$(id);
+ if(panel)panel.classList.remove("hidden");
 };
 
-$("registerBtn").onclick = async()=>{
- const name = $("regName").value.trim();
- const email = $("regEmail").value.trim();
- const password = $("regPassword").value;
+$("registerBtn").onclick=async()=>{
+ const name=$("regName").value.trim();
+ const email=$("regEmail").value.trim();
+ const password=$("regPassword").value;
 
- if(!name || !email || password.length < 6){
+ if(!name||!email||password.length<6){
   message("নাম, Gmail এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।","error");
   return;
  }
 
  try{
-  const result = await createUserWithEmailAndPassword(auth,email,password);
-
+  const result=await createUserWithEmailAndPassword(auth,email,password);
   await setDoc(doc(db,"users",result.user.uid),{
-   name:name,
-   email:email,
-   approved:false,
-   createdAt:serverTimestamp()
+   name,email,approved:false,createdAt:serverTimestamp()
   });
-
   message("অ্যাকাউন্ট তৈরি হয়েছে। অ্যাডমিন অনুমোদনের অপেক্ষা করুন।");
- }catch(e){
-  message(e.message,"error");
- }
+ }catch(e){message("রেজিস্ট্রেশন হয়নি: "+e.message,"error");}
 };
 
-$("loginBtn").onclick = async()=>{
- const email = $("loginEmail").value.trim();
- const password = $("loginPassword").value;
-
+$("loginBtn").onclick=async()=>{
  try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(e){
-  message("লগইন হয়নি: "+e.message,"error");
- }
+  await signInWithEmailAndPassword(
+   auth,$("loginEmail").value.trim(),$("loginPassword").value
+  );
+ }catch(e){message("লগইন হয়নি: "+e.message,"error");}
 };
 
-async function logout(){
- await signOut(auth);
+async function logout(){await signOut(auth);}
+$("logoutBtn").onclick=logout;
+$("adminLogoutBtn").onclick=logout;
+
+// Gallery preview
+$("productFile").onchange=()=>{
+ const file=$("productFile").files[0];
+ const preview=$("imagePreview");
+
+ if(!file){
+  preview.style.display="none";
+  preview.removeAttribute("src");
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  message("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।","error");
+  $("productFile").value="";
+  preview.style.display="none";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  message("ছবির সাইজ ৫ MB-এর কম হতে হবে।","error");
+  $("productFile").value="";
+  preview.style.display="none";
+  return;
+ }
+
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+};
+
+// Upload image to Cloudinary
+async function uploadImage(file){
+ if(CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET"){
+  throw new Error("আগে Cloudinary Upload Preset বসাতে হবে।");
+ }
+
+ const data=new FormData();
+ data.append("file",file);
+ data.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+ const response=await fetch(
+  `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+  {method:"POST",body:data}
+ );
+
+ const result=await response.json();
+
+ if(!response.ok){
+  throw new Error(result.error?.message||"ছবি আপলোড হয়নি।");
+ }
+
+ return result.secure_url;
 }
 
-$("logoutBtn").onclick = logout;
-
 async function loadProducts(){
- const list = $("productList");
- list.innerHTML = "পণ্য লোড হচ্ছে...";
+ const list=$("productList");
+ list.textContent="পণ্য লোড হচ্ছে...";
 
  try{
-  const snap = await getDocs(collection(db,"products"));
-  list.innerHTML = "";
-
-  const category = $("categoryFilter").value;
+  const snap=await getDocs(collection(db,"products"));
+  list.innerHTML="";
+  const category=$("categoryFilter").value;
 
   snap.forEach(d=>{
-   const p = d.data();
+   const p=d.data();
+   if(p.published!==true)return;
+   if(category&&p.category!==category)return;
 
-   if(p.published !== true) return;
-   if(category && p.category !== category) return;
+   const item=document.createElement("div");
+   item.className="product";
 
-   const item = document.createElement("div");
-   item.className = "product";
+   if(p.imageUrl){
+    const img=document.createElement("img");
+    img.src=p.imageUrl;
+    img.alt=p.name||"পণ্য";
+    img.onerror=()=>img.style.display="none";
+    item.appendChild(img);
 
-   const img = document.createElement("img");
-   img.src = p.imageUrl || "";
-   img.alt = p.name || "পণ্য";
-   img.onerror = ()=>img.style.display="none";
+    const save=document.createElement("button");
+    save.className="secondary";
+    save.textContent="ছবি খুলুন / সংরক্ষণ করুন";
+    save.onclick=()=>window.open(p.imageUrl,"_blank");
+    item.appendChild(save);
+   }
 
-   const title = document.createElement("h3");
-   title.textContent = p.name || "পণ্য";
+   const title=document.createElement("h3");
+   title.textContent=p.name||"পণ্য";
 
-   const price = document.createElement("p");
-   price.className = "price";
-   price.textContent = "৳"+(p.price || 0);
+   const price=document.createElement("p");
+   price.className="price";
+   price.textContent="৳"+(p.price||0);
 
-   const desc = document.createElement("p");
-   desc.className = "small";
-   desc.textContent = p.description || "";
+   const desc=document.createElement("p");
+   desc.className="small";
+   desc.textContent=p.description||"";
 
-   const order = document.createElement("button");
-   order.textContent = "WhatsApp-এ অর্ডার";
-   order.onclick = ()=>{
-    const msg =
-     "আমি এই পণ্যটি অর্ডার করতে চাই:\n"+
-     "পণ্য: "+(p.name || "")+"\n"+
-     "দাম: ৳"+(p.price || 0)+"\n"+
+   const order=document.createElement("button");
+   order.textContent="WhatsApp-এ অর্ডার";
+   order.onclick=()=>{
+    const msg="আমি এই পণ্যটি অর্ডার করতে চাই:\n"+
+     "পণ্য: "+(p.name||"")+"\n"+
+     "দাম: ৳"+(p.price||0)+"\n"+
      "আমার নাম: \nঠিকানা: \nমোবাইল: ";
 
     window.open(
@@ -154,61 +371,74 @@ async function loadProducts(){
     );
    };
 
-   item.append(img,title,price,desc,order);
+   item.append(title,price,desc,order);
    list.appendChild(item);
   });
 
-  if(!list.children.length){
-   list.textContent = "এখনো কোনো পণ্য প্রকাশ করা হয়নি।";
-  }
- }catch(e){
-  list.textContent = "পণ্য লোড হয়নি: "+e.message;
- }
+  if(!list.children.length)list.textContent="এখনো কোনো পণ্য প্রকাশ করা হয়নি।";
+ }catch(e){list.textContent="পণ্য লোড হয়নি: "+e.message;}
 }
 
-$("categoryFilter").onchange = loadProducts;
+$("categoryFilter").onchange=loadProducts;
 
-$("addProductBtn").onclick = async()=>{
- if(!isAdmin) return;
+$("addProductBtn").onclick=async()=>{
+ if(!isAdmin)return;
 
- const name = $("productName").value.trim();
- const price = Number($("productPrice").value);
- const category = $("productCategory").value;
- const imageUrl = $("productImage").value.trim();
- const description = $("productDescription").value.trim();
+ const btn=$("addProductBtn");
+ const name=$("productName").value.trim();
+ const price=Number($("productPrice").value);
+ const category=$("productCategory").value;
+ const description=$("productDescription").value.trim();
+ const file=$("productFile").files[0];
 
- if(!name || !price || price <= 0){
+ let imageUrl=$("productImage").value.trim();
+
+ if(!name||!Number.isFinite(price)||price<=0){
   message("পণ্যের নাম ও সঠিক দাম দিন।","error");
   return;
  }
 
+ if(!file&&!imageUrl){
+  message("ছবি নির্বাচন করুন অথবা ছবির URL দিন।","error");
+  return;
+ }
+
  try{
+  btn.disabled=true;
+  $("uploadStatus").textContent="কাজ চলছে...";
+
+  if(file){
+   $("uploadStatus").textContent="ছবি আপলোড হচ্ছে...";
+   imageUrl=await uploadImage(file);
+  }
+
   await addDoc(collection(db,"products"),{
-   name,
-   price,
-   category,
-   imageUrl,
-   description,
+   name,price,category,imageUrl,description,
    published:true,
    createdAt:serverTimestamp()
   });
 
-  message("পণ্য যোগ হয়েছে।");
+  message("পণ্য সফলভাবে যোগ হয়েছে।");
   $("productName").value="";
   $("productPrice").value="";
   $("productImage").value="";
   $("productDescription").value="";
+  $("productFile").value="";
+  $("imagePreview").style.display="none";
+  $("uploadStatus").textContent="";
   await loadProducts();
  }catch(e){
   message("পণ্য যোগ হয়নি: "+e.message,"error");
+  $("uploadStatus").textContent="";
+ }finally{
+  btn.disabled=false;
  }
 };
 
 async function loadMembers(){
- if(!isAdmin) return;
-
- const snap = await getDocs(collection(db,"users"));
- const box = $("memberList");
+ if(!isAdmin)return;
+ const snap=await getDocs(collection(db,"users"));
+ const box=$("memberList");
  box.innerHTML="";
 
  snap.forEach(d=>{
@@ -217,11 +447,10 @@ async function loadMembers(){
   div.className="item";
 
   const info=document.createElement("p");
-  info.textContent=(u.name || "সদস্য")+" — "+(u.email || "");
+  info.textContent=(u.name||"সদস্য")+" — "+(u.email||"");
 
   const status=document.createElement("p");
-  status.textContent=u.approved ? "অনুমোদিত" : "অনুমোদনের অপেক্ষায়";
-
+  status.textContent=u.approved?"অনুমোদিত":"অনুমোদনের অপেক্ষায়";
   div.append(info,status);
 
   if(!u.approved){
@@ -233,7 +462,6 @@ async function loadMembers(){
    };
    div.appendChild(btn);
   }
-
   box.appendChild(div);
  });
 }
@@ -242,28 +470,20 @@ async function loadMyOrders(){
  const box=$("myOrders");
  box.innerHTML="";
 
- const q=query(
-  collection(db,"orders"),
-  where("userId","==",currentUser.uid)
- );
+ const q=query(collection(db,"orders"),where("userId","==",currentUser.uid));
 
  try{
   const snap=await getDocs(q);
-  if(snap.empty){
-   box.textContent="কোনো অর্ডার পাওয়া যায়নি।";
-   return;
-  }
+  if(snap.empty){box.textContent="কোনো অর্ডার পাওয়া যায়নি।";return;}
 
   snap.forEach(d=>{
    const x=d.data();
    const div=document.createElement("div");
    div.className="item";
-   div.textContent=(x.productName || "অর্ডার")+" — "+(x.status || "অবস্থা অজানা");
+   div.textContent=(x.productName||"অর্ডার")+" — "+(x.status||"অবস্থা অজানা");
    box.appendChild(div);
   });
- }catch(e){
-  box.textContent="অর্ডার লোড করা যায়নি।";
- }
+ }catch(e){box.textContent="অর্ডার লোড করা যায়নি।";}
 }
 
 $("withdrawBtn").onclick=async()=>{
@@ -272,55 +492,36 @@ $("withdrawBtn").onclick=async()=>{
  const number=$("withdrawNumber").value.trim();
 
  if(!isApproved){
-  message("আপনার অ্যাকাউন্ট অনুমোদিত হতে হবে।","error");
-  return;
+  message("আপনার অ্যাকাউন্ট অনুমোদিত হতে হবে।","error");return;
  }
-
- if(amount<250 || amount>50000){
-  message("২৫০ থেকে ৫০,০০০ টাকার মধ্যে লিখুন।","error");
-  return;
+ if(amount<250||amount>50000){
+  message("২৫০ থেকে ৫০,০০০ টাকার মধ্যে লিখুন।","error");return;
  }
-
  if(!/^[0-9]{11,14}$/.test(number)){
-  message("সঠিক মোবাইল নম্বর দিন।","error");
-  return;
+  message("সঠিক মোবাইল নম্বর দিন।","error");return;
  }
 
  try{
   await addDoc(collection(db,"withdrawals"),{
-   userId:currentUser.uid,
-   amount,
-   method,
-   accountNumber:number,
-   status:"pending",
+   userId:currentUser.uid,amount,method,
+   accountNumber:number,status:"pending",
    createdAt:serverTimestamp()
   });
-
   message("আবেদন জমা হয়েছে।");
   $("withdrawAmount").value="";
   $("withdrawNumber").value="";
   await loadMyWithdrawals();
- }catch(e){
-  message("আবেদন জমা হয়নি: "+e.message,"error");
- }
+ }catch(e){message("আবেদন জমা হয়নি: "+e.message,"error");}
 };
 
 async function loadMyWithdrawals(){
  const box=$("myWithdrawals");
  box.innerHTML="";
-
- const q=query(
-  collection(db,"withdrawals"),
-  where("userId","==",currentUser.uid)
- );
+ const q=query(collection(db,"withdrawals"),where("userId","==",currentUser.uid));
 
  try{
   const snap=await getDocs(q);
-
-  if(snap.empty){
-   box.textContent="কোনো আবেদন নেই।";
-   return;
-  }
+  if(snap.empty){box.textContent="কোনো আবেদন নেই।";return;}
 
   snap.forEach(d=>{
    const x=d.data();
@@ -329,23 +530,16 @@ async function loadMyWithdrawals(){
    div.textContent="৳"+x.amount+" — "+x.method+" — "+x.status;
    box.appendChild(div);
   });
- }catch(e){
-  box.textContent="আবেদন লোড হয়নি।";
- }
+ }catch(e){box.textContent="আবেদন লোড হয়নি।";}
 }
 
 async function loadAdminWithdrawals(){
- if(!isAdmin) return;
-
+ if(!isAdmin)return;
  const box=$("adminWithdrawals");
  box.innerHTML="";
-
  const snap=await getDocs(collection(db,"withdrawals"));
 
- if(snap.empty){
-  box.textContent="কোনো আবেদন নেই।";
-  return;
- }
+ if(snap.empty){box.textContent="কোনো আবেদন নেই।";return;}
 
  snap.forEach(d=>{
   const x=d.data();
@@ -353,28 +547,24 @@ async function loadAdminWithdrawals(){
   div.className="item";
 
   const info=document.createElement("p");
-  info.textContent=
-   "টাকা: ৳"+x.amount+
+  info.textContent="টাকা: ৳"+x.amount+
    " | মাধ্যম: "+x.method+
    " | নম্বর: "+x.accountNumber+
    " | অবস্থা: "+x.status;
 
   const select=document.createElement("select");
-
   ["pending","approved","rejected","paid"].forEach(s=>{
    const option=document.createElement("option");
    option.value=s;
    option.textContent=s;
-   if(x.status===s) option.selected=true;
+   if(x.status===s)option.selected=true;
    select.appendChild(option);
   });
 
   const btn=document.createElement("button");
   btn.textContent="অবস্থা আপডেট";
   btn.onclick=async()=>{
-   await updateDoc(doc(db,"withdrawals",d.id),{
-    status:select.value
-   });
+   await updateDoc(doc(db,"withdrawals",d.id),{status:select.value});
    await loadAdminWithdrawals();
   };
 
@@ -383,7 +573,7 @@ async function loadAdminWithdrawals(){
  });
 }
 
-onAuthStateChanged(auth,async(user)=>{
+onAuthStateChanged(auth,async user=>{
  currentUser=user;
  isAdmin=false;
  isApproved=false;
@@ -418,12 +608,12 @@ onAuthStateChanged(auth,async(user)=>{
   }
 
   const data=userDoc.data();
-  $("userName").textContent=data.name || "সদস্য";
+  $("userName").textContent=data.name||"সদস্য";
   isApproved=data.approved===true;
 
   $("approvalText").textContent=isApproved
-   ? "আপনার অ্যাকাউন্ট অনুমোদিত।"
-   : "আপনার অ্যাকাউন্ট এখনো অনুমোদিত হয়নি।";
+   ?"আপনার অ্যাকাউন্ট অনুমোদিত।"
+   :"আপনার অ্যাকাউন্ট এখনো অনুমোদিত হয়নি।";
 
   if(isApproved){
    await loadProducts();
@@ -435,251 +625,5 @@ onAuthStateChanged(auth,async(user)=>{
  }
 });
 </script>
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#d71920">
-<title>Open BD</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#f5f5f5;
- color:#222;
- font-family:Arial,sans-serif;
-}
-header{
- background:#d71920;
- color:white;
- text-align:center;
- padding:18px 10px;
-}
-header h1{margin:0;font-size:27px}
-header p{margin:6px 0 0}
-.container{
- max-width:900px;
- margin:auto;
- padding:12px;
-}
-.card{
- background:white;
- padding:15px;
- margin:12px 0;
- border-radius:10px;
- box-shadow:0 2px 8px #00000012;
-}
-h2{font-size:19px;margin-top:5px}
-input,select,textarea{
- width:100%;
- padding:12px;
- margin:7px 0;
- border:1px solid #ddd;
- border-radius:7px;
- font-size:15px;
-}
-button{
- background:#d71920;
- color:white;
- border:0;
- padding:12px 16px;
- border-radius:7px;
- font-size:15px;
- cursor:pointer;
-}
-button.secondary{background:#555}
-button.green{background:#168344}
-button:disabled{opacity:.5}
-.hidden{display:none!important}
-.message{padding:10px;margin:10px 0;border-radius:7px}
-.error{background:#ffe3e3;color:#a00000}
-.success{background:#e0ffe9;color:#075c27}
-.product-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
-}
-.product{
- background:white;
- border:1px solid #eee;
- border-radius:9px;
- padding:10px;
- overflow:hidden;
-}
-.product img{
- width:100%;
- height:140px;
- object-fit:cover;
- border-radius:7px;
- background:#eee;
-}
-.product h3{font-size:16px;margin:8px 0}
-.price{color:#d71920;font-weight:bold}
-.small{font-size:13px;color:#666}
-nav{
- display:flex;
- gap:7px;
- flex-wrap:wrap;
- margin:10px 0;
-}
-nav button{flex:1;min-width:90px}
-.item{
- border-bottom:1px solid #eee;
- padding:10px 0;
-}
-footer{
- text-align:center;
- padding:20px;
- color:#666;
-}
-@media(min-width:600px){
- .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-</style>
-</head>
-
-<body>
-
-<header>
- <h1>OPEN BD</h1>
- <p>Shop • Work • Grow</p>
-</header>
-
-<div class="container">
-
-<div id="message"></div>
-
-<!-- LOGIN -->
-<section id="authSection" class="card">
- <h2>লগইন করুন</h2>
- <input id="loginEmail" type="email" placeholder="আপনার Gmail">
- <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
- <button id="loginBtn">লগইন</button>
-
- <hr>
-
- <h2>নতুন অ্যাকাউন্ট তৈরি</h2>
- <input id="regName" placeholder="আপনার নাম">
- <input id="regEmail" type="email" placeholder="Gmail">
- <input id="regPassword" type="password" placeholder="পাসওয়ার্ড">
- <button id="registerBtn">রেজিস্ট্রেশন</button>
-</section>
-
-<!-- MEMBER DASHBOARD -->
-<section id="dashboard" class="hidden">
-
-<div class="card">
- <h2>স্বাগতম, <span id="userName">সদস্য</span></h2>
- <p id="userEmail"></p>
- <p id="approvalText">অ্যাকাউন্টের অবস্থা যাচাই হচ্ছে...</p>
- <button id="logoutBtn" class="secondary">লগআউট</button>
-</div>
-
-<nav>
- <button onclick="showPanel('shopPanel')">পণ্য</button>
- <button onclick="showPanel('ordersPanel')">আমার অর্ডার</button>
- <button onclick="showPanel('withdrawPanel')">উত্তোলন</button>
- <button onclick="showPanel('supportPanel')">সাপোর্ট</button>
-</nav>
-
-<!-- PRODUCTS -->
-<div id="shopPanel" class="card">
- <h2>আমাদের পণ্য</h2>
- <select id="categoryFilter">
-  <option value="">সব ক্যাটাগরি</option>
-  <option value="বোরকা ও হিজাব">বোরকা ও হিজাব</option>
-  <option value="শাড়ি ও পোশাক">শাড়ি ও পোশাক</option>
-  <option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
-  <option value="ঘড়ি ও এক্সেসরিজ">ঘড়ি ও এক্সেসরিজ</option>
-  <option value="কসমেটিকস">কসমেটিকস</option>
-  <option value="ব্যাগ ও জুতা">ব্যাগ ও জুতা</option>
-  <option value="অন্যান্য">অন্যান্য</option>
- </select>
- <div id="productList" class="product-grid"></div>
-</div>
-
-<!-- ORDERS -->
-<div id="ordersPanel" class="card hidden">
- <h2>আমার অর্ডার</h2>
- <div id="myOrders">কোনো অর্ডার নেই।</div>
-</div>
-
-<!-- WITHDRAWAL -->
-<div id="withdrawPanel" class="card hidden">
- <h2>উত্তোলনের আবেদন</h2>
- <p class="small">ন্যূনতম ৳২৫০ এবং সর্বোচ্চ ৳৫০,০০০। আবেদন জমা দিলে অ্যাডমিন যাচাই করবেন।</p>
- <input id="withdrawAmount" type="number" placeholder="টাকার পরিমাণ">
- <select id="withdrawMethod">
-  <option value="bkash">বিকাশ</option>
-  <option value="nagad">নগদ</option>
- </select>
- <input id="withdrawNumber" type="tel" placeholder="আপনার বিকাশ/নগদ নম্বর">
- <button id="withdrawBtn">আবেদন জমা দিন</button>
- <h3>আমার আবেদন</h3>
- <div id="myWithdrawals"></div>
-</div>
-
-<!-- SUPPORT -->
-<div id="supportPanel" class="card hidden">
- <h2>সাপোর্ট সেন্টার</h2>
- <p>কোনো সমস্যা হলে যোগাযোগ করুন।</p>
- <p><a href="https://t.me/+8_KVKz-g6nMzYWNl" target="_blank">Telegram Support</a></p>
- <p><a href="https://wa.me/8801888151474" target="_blank">WhatsApp Support</a></p>
-</div>
-
-</section>
-
-<!-- ADMIN PANEL -->
-<section id="adminPanel" class="hidden">
-
-<div class="card">
- <h2>অ্যাডমিন প্যানেল</h2>
- <p>Open BD Admin</p>
-</div>
-
-<nav>
- <button onclick="showPanel('adminProductPanel')">পণ্য যোগ</button>
- <button onclick="showPanel('adminMemberPanel')">সদস্য</button>
- <button onclick="showPanel('adminWithdrawPanel')">উত্তোলন</button>
-</nav>
-
-<div id="adminProductPanel" class="card">
- <h2>নতুন পণ্য যোগ করুন</h2>
- <input id="productName" placeholder="পণ্যের নাম">
- <input id="productPrice" type="number" placeholder="পণ্যের দাম">
- <select id="productCategory">
-  <option value="বোরকা ও হিজাব">বোরকা ও হিজাব</option>
-  <option value="শাড়ি ও পোশাক">শাড়ি ও পোশাক</option>
-  <option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
-  <option value="ঘড়ি ও এক্সেসরিজ">ঘড়ি ও এক্সেসরিজ</option>
-  <option value="কসমেটিকস">কসমেটিকস</option>
-  <option value="ব্যাগ ও জুতা">ব্যাগ ও জুতা</option>
-  <option value="অন্যান্য">অন্যান্য</option>
- </select>
- <input id="productImage" type="url" placeholder="পণ্যের ছবির URL">
- <textarea id="productDescription" placeholder="পণ্যের বিবরণ"></textarea>
- <button id="addProductBtn">পণ্য প্রকাশ করুন</button>
- <p class="small">ছবির জন্য অনলাইনে থাকা ছবির URL দিতে হবে।</p>
-</div>
-
-<div id="adminMemberPanel" class="card hidden">
- <h2>সদস্য অনুমোদন</h2>
- <div id="memberList"></div>
-</div>
-
-<div id="adminWithdrawPanel" class="card hidden">
- <h2>উত্তোলনের আবেদনসমূহ</h2>
- <div id="adminWithdrawals"></div>
-</div>
-
-</section>
-
-</div>
-
-<footer>
- Open BD © 2026
-</footer>
 </body>
 </html>
