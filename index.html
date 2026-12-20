@@ -5,21 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d71920">
 <title>Open BD</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5f7;color:#222;font-family:Arial,sans-serif}
 header{background:#d71920;color:white;padding:18px;text-align:center}
-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;background:white;padding:10px}
-button{border:0;background:#d71920;color:white;padding:11px 15px;border-radius:7px;margin:3px}
-input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
-main{max-width:950px;margin:auto;padding:12px}
-.card{background:white;padding:15px;border-radius:10px;margin:12px 0;box-shadow:0 2px 6px #ddd}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-img{width:100%;border-radius:8px}
-.hidden{display:none}
+header h1{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:white;padding:10px;position:sticky;top:0;z-index:5}
+button{border:0;background:#d71920;color:white;padding:11px 14px;border-radius:7px;margin:3px;cursor:pointer}
+button.secondary{background:#555}
+button.danger{background:#a00000}
+button.success{background:#168044}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+main{max-width:1000px;margin:auto;padding:12px}
+.card{background:white;padding:15px;border-radius:10px;margin:12px 0;box-shadow:0 2px 6px #ddd;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.product-card img{width:100%;height:160px;object-fit:contain;background:#fafafa;border-radius:8px}
+.hidden{display:none!important}
 h2{color:#d71920}
+small{color:#666}
+hr{border:0;border-top:1px solid #ddd;margin:18px 0}
+.status{display:inline-block;background:#eee;padding:5px 9px;border-radius:5px;margin:5px 0}
+footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -32,6 +42,7 @@ h2{color:#d71920}
 <button onclick="show('products')">পণ্য</button>
 <button onclick="show('account')">অ্যাকাউন্ট</button>
 <button onclick="show('orders')">অর্ডার</button>
+<button onclick="show('withdraw')">উত্তোলন</button>
 <button onclick="show('support')">সাপোর্ট</button>
 <button onclick="logout()">লগআউট</button>
 </nav>
@@ -42,7 +53,9 @@ h2{color:#d71920}
 <div class="card">
 <h2>Open BD-তে স্বাগতম</h2>
 <p>আপনার অ্যাকাউন্ট থেকে পণ্য দেখুন ও অর্ডার করুন।</p>
+<p id="welcomeUser">লগইন করে আপনার অ্যাকাউন্ট ব্যবহার করুন।</p>
 </div>
+<h2>সর্বশেষ নোটিশ</h2>
 <div id="notices"></div>
 </section>
 
@@ -52,14 +65,16 @@ h2{color:#d71920}
 </section>
 
 <section id="account" class="hidden">
+
 <div class="card" id="authBox">
 <h2>লগইন</h2>
 <input id="email" type="email" placeholder="ইমেইল">
 <input id="password" type="password" placeholder="পাসওয়ার্ড">
 <button onclick="login()">লগইন</button>
+
 <hr>
 <h3>নতুন অ্যাকাউন্ট</h3>
-<input id="name" placeholder="নাম">
+<input id="name" placeholder="আপনার নাম">
 <button onclick="register()">রেজিস্ট্রেশন</button>
 </div>
 
@@ -67,8 +82,9 @@ h2{color:#d71920}
 <h2>আমার অ্যাকাউন্ট</h2>
 <p id="userInfo"></p>
 <p id="approval"></p>
-<button onclick="show('withdraw')">উত্তোলনের আবেদন</button>
+<p><small>অ্যাকাউন্ট অনুমোদনের জন্য অ্যাডমিনের অপেক্ষা করুন।</small></p>
 </div>
+
 </section>
 
 <section id="orders" class="hidden">
@@ -79,50 +95,91 @@ h2{color:#d71920}
 <section id="withdraw" class="hidden">
 <div class="card">
 <h2>উত্তোলনের আবেদন</h2>
+<p>অনুমোদিত সদস্যরা আবেদন করতে পারবেন। এটি শুধু আবেদন; স্বয়ংক্রিয় টাকা পাঠানো হয় না।</p>
 <input id="amount" type="number" placeholder="আবেদনের পরিমাণ">
 <button onclick="withdraw()">আবেদন জমা দিন</button>
-<p>এটি শুধু আবেদন। স্বয়ংক্রিয় টাকা পাঠানো হয় না।</p>
 </div>
 </section>
 
 <section id="support" class="hidden">
 <div class="card">
 <h2>সাপোর্ট</h2>
-<a href="https://wa.me/8801888151474">WhatsApp Support</a>
+<p>যেকোনো প্রয়োজনে যোগাযোগ করুন।</p>
+<a href="https://wa.me/8801888151474" target="_blank">WhatsApp Support</a>
 </div>
 </section>
 
 <section id="admin" class="hidden">
+
 <div class="card">
-<h2>অ্যাডমিন প্যানেল</h2>
-<h3>পণ্য যোগ করুন</h3>
+<h2>🔐 অ্যাডমিন প্যানেল</h2>
+<p>Open BD ব্যবস্থাপনা</p>
+
+<h3>নতুন পণ্য যোগ করুন</h3>
 <input id="pname" placeholder="পণ্যের নাম">
 <input id="pprice" type="number" placeholder="দাম">
 <input id="pimage" placeholder="ছবির URL">
-<textarea id="pdesc" placeholder="বিবরণ"></textarea>
-<button onclick="addProduct()">পণ্য যোগ</button>
+<textarea id="pdesc" placeholder="পণ্যের বিবরণ"></textarea>
+<button onclick="addProduct()">পণ্য যোগ করুন</button>
+
+<hr>
+<h3>পণ্য ব্যবস্থাপনা</h3>
+<div id="adminProducts"></div>
 
 <hr>
 <h3>নোটিশ প্রকাশ</h3>
 <textarea id="noticeText" placeholder="নোটিশ লিখুন"></textarea>
 <button onclick="addNotice()">নোটিশ প্রকাশ</button>
+
+<hr>
+<h3>সদস্য ব্যবস্থাপনা</h3>
+<button onclick="loadMembers()">সদস্য তালিকা রিফ্রেশ</button>
+<div id="memberList"></div>
+
+<hr>
+<h3>অর্ডার ব্যবস্থাপনা</h3>
+<button onclick="loadAdminOrders()">অর্ডার রিফ্রেশ</button>
+<div id="adminOrderList"></div>
+
+<hr>
+<h3>উত্তোলন আবেদন ব্যবস্থাপনা</h3>
+<button onclick="loadWithdrawals()">আবেদন রিফ্রেশ</button>
+<div id="adminWithdrawals"></div>
+
 </div>
 </section>
 
 </main>
 
+<footer>© Open BD</footer>
+
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-getAuth,createUserWithEmailAndPassword,
-signInWithEmailAndPassword,signOut,onAuthStateChanged
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged,
+sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-getFirestore,collection,addDoc,getDocs,
-doc,setDoc,getDoc,query,where,orderBy,serverTimestamp
+getFirestore,
+collection,
+addDoc,
+getDocs,
+doc,
+setDoc,
+getDoc,
+query,
+where,
+updateDoc,
+deleteDoc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -138,174 +195,609 @@ measurementId: "G-ZNR7NBD0SG"
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+
 const ADMIN="rizacatsmrs@gmail.com";
 let currentUser=null;
 
 window.show=id=>{
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.querySelectorAll("main section")
+.forEach(s=>s.classList.add("hidden"));
+
 document.getElementById(id).classList.remove("hidden");
+
+if(id==="orders")loadOrders();
+if(id==="products")loadProducts();
 };
+
+function safe(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function isAdmin(){
+return currentUser &&
+currentUser.email===ADMIN &&
+currentUser.emailVerified;
+}
 
 window.register=async()=>{
 try{
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const name=document.getElementById("name").value.trim();
-if(!name)return alert("নাম লিখুন");
-const c=await createUserWithEmailAndPassword(auth,email,password);
+
+if(!name||!email||!password)
+return alert("সব তথ্য পূরণ করুন");
+
+const c=await createUserWithEmailAndPassword(
+auth,email,password
+);
+
 await setDoc(doc(db,"users",c.user.uid),{
-name,email,approved:false,createdAt:serverTimestamp()
+name,
+email,
+approved:false,
+createdAt:serverTimestamp()
 });
-alert("রেজিস্ট্রেশন হয়েছে। অনুমোদনের অপেক্ষা করুন।");
-}catch(e){alert(e.message)}
+
+await sendEmailVerification(c.user);
+
+alert("রেজিস্ট্রেশন হয়েছে। ইমেইল যাচাই করুন এবং অ্যাডমিন অনুমোদনের অপেক্ষা করুন।");
+
+}catch(e){
+alert(e.message);
+}
 };
 
 window.login=async()=>{
 try{
-await signInWithEmailAndPassword(auth,
+await signInWithEmailAndPassword(
+auth,
 document.getElementById("email").value.trim(),
-document.getElementById("password").value);
-}catch(e){alert(e.message)}
+document.getElementById("password").value
+);
+}catch(e){
+alert(e.message);
+}
 };
 
 window.logout=()=>signOut(auth);
 
 onAuthStateChanged(auth,async user=>{
 currentUser=user;
-document.getElementById("authBox").classList.toggle("hidden",!!user);
-document.getElementById("userBox").classList.toggle("hidden",!user);
+
+document.getElementById("authBox")
+.classList.toggle("hidden",!!user);
+
+document.getElementById("userBox")
+.classList.toggle("hidden",!user);
+
+document.getElementById("admin")
+.classList.toggle("hidden",!isAdmin());
 
 if(user){
-document.getElementById("userInfo").textContent=user.email;
-const u=await getDoc(doc(db,"users",user.uid));
-document.getElementById("approval").textContent=
-u.exists()&&u.data().approved?"অনুমোদিত":"অনুমোদনের অপেক্ষায়";
+document.getElementById("userInfo").textContent=
+user.email;
 
-if(user.email===ADMIN){
-document.getElementById("admin").classList.remove("hidden");
+document.getElementById("welcomeUser").textContent=
+"স্বাগতম: "+user.email;
+
+try{
+const u=await getDoc(doc(db,"users",user.uid));
+
+document.getElementById("approval").textContent=
+u.exists()&&u.data().approved===true
+?"অ্যাকাউন্ট অনুমোদিত"
+:"অ্যাকাউন্ট অনুমোদনের অপেক্ষায়";
+
+}catch(e){
+document.getElementById("approval").textContent=
+"অ্যাকাউন্টের তথ্য পাওয়া যায়নি";
+}
+
+if(isAdmin()){
+loadMembers();
+loadAdminOrders();
+loadWithdrawals();
+loadAdminProducts();
 }
 }else{
-document.getElementById("admin").classList.add("hidden");
+document.getElementById("userInfo").textContent="";
+document.getElementById("approval").textContent="";
+document.getElementById("welcomeUser").textContent=
+"লগইন করে আপনার অ্যাকাউন্ট ব্যবহার করুন।";
 }
+
 loadProducts();
 loadNotices();
-loadOrders();
 });
-
-function safe(s){
-return String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
 
 async function loadProducts(){
-try{
-const snap=await getDocs(collection(db,"products"));
 const box=document.getElementById("productList");
+box.innerHTML="পণ্য লোড হচ্ছে...";
+
+try{
+let q;
+
+if(isAdmin()){
+q=collection(db,"products");
+}else{
+q=query(
+collection(db,"products"),
+where("published","==",true)
+);
+}
+
+const snap=await getDocs(q);
 box.innerHTML="";
+
+if(snap.empty){
+box.textContent="এখনো কোনো পণ্য নেই।";
+return;
+}
+
 snap.forEach(d=>{
 const p=d.data();
-if(p.published===false)return;
-box.innerHTML+=`
-<div class="card">
-${p.image?`<img src="${safe(p.image)}" alt="">`:""}
+
+const item=document.createElement("div");
+item.className="card product-card";
+
+item.innerHTML=`
+${p.image?`<img src="${safe(p.image)}" alt="পণ্যের ছবি" loading="lazy">`:""}
 <h3>${safe(p.name)}</h3>
-<p>৳${Number(p.price)||0}</p>
-<p>${safe(p.description||p.desc||"")}</p>
-<button onclick="orderProduct('${d.id}')">অর্ডার করুন</button>
-</div>`;
+<p><b>৳${Number(p.price)||0}</b></p>
+<p>${safe(p.description||"")}</p>
+<button>অর্ডার করুন</button>
+`;
+
+item.querySelector("button").onclick=()=>orderProduct(d.id);
+box.appendChild(item);
 });
-}catch(e){console.error(e)}
+
+}catch(e){
+console.error(e);
+box.textContent="পণ্য লোড করা যায়নি।";
+}
 }
 
 window.addProduct=async()=>{
 try{
-if(currentUser?.email!==ADMIN)return alert("অনুমতি নেই");
+if(!isAdmin())return alert("অনুমতি নেই");
+
 const name=document.getElementById("pname").value.trim();
 const price=Number(document.getElementById("pprice").value);
-if(!name||!Number.isFinite(price)||price<=0)return alert("নাম ও সঠিক দাম লিখুন");
+const image=document.getElementById("pimage").value.trim();
+const description=document.getElementById("pdesc").value.trim();
+
+if(!name||!Number.isFinite(price)||price<=0)
+return alert("সঠিক নাম ও দাম লিখুন");
+
 await addDoc(collection(db,"products"),{
-name,price,
-image:document.getElementById("pimage").value.trim(),
-description:document.getElementById("pdesc").value.trim(),
-published:true,createdAt:serverTimestamp()
+name,
+price,
+image,
+description,
+published:true,
+createdAt:serverTimestamp()
 });
+
+document.getElementById("pname").value="";
+document.getElementById("pprice").value="";
+document.getElementById("pimage").value="";
+document.getElementById("pdesc").value="";
+
 alert("পণ্য যোগ হয়েছে");
 loadProducts();
-}catch(e){alert(e.message)}
+loadAdminProducts();
+
+}catch(e){
+alert(e.message);
+}
 };
+
+window.editProduct=async id=>{
+try{
+if(!isAdmin())return alert("অনুমতি নেই");
+
+const ref=doc(db,"products",id);
+const snap=await getDoc(ref);
+
+if(!snap.exists())return alert("পণ্য পাওয়া যায়নি");
+
+const p=snap.data();
+
+const name=prompt("পণ্যের নাম",p.name);
+if(name===null)return;
+
+const price=Number(prompt("দাম",p.price));
+if(!name.trim()||!Number.isFinite(price)||price<=0)
+return alert("সঠিক নাম ও দাম দিন");
+
+const image=prompt("ছবির URL",p.image||"");
+if(image===null)return;
+
+const description=prompt("বিবরণ",p.description||"");
+if(description===null)return;
+
+await updateDoc(ref,{
+name:name.trim(),
+price,
+image:image.trim(),
+description:description.trim()
+});
+
+alert("পণ্য আপডেট হয়েছে");
+loadProducts();
+loadAdminProducts();
+
+}catch(e){
+alert(e.message);
+}
+};
+
+window.deleteProduct=async id=>{
+if(!isAdmin())return alert("অনুমতি নেই");
+if(!confirm("এই পণ্যটি ডিলিট করবেন?"))return;
+
+try{
+await deleteDoc(doc(db,"products",id));
+alert("পণ্য ডিলিট হয়েছে");
+loadProducts();
+loadAdminProducts();
+}catch(e){
+alert(e.message);
+}
+};
+
+async function loadAdminProducts(){
+if(!isAdmin())return;
+
+const box=document.getElementById("adminProducts");
+box.innerHTML="লোড হচ্ছে...";
+
+try{
+const snap=await getDocs(collection(db,"products"));
+box.innerHTML="";
+
+snap.forEach(d=>{
+const p=d.data();
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<b>${safe(p.name)}</b>
+<p>৳${Number(p.price)||0}</p>
+<p>প্রকাশিত: ${p.published===false?"না":"হ্যাঁ"}</p>
+<button class="edit">এডিট</button>
+<button class="danger delete">ডিলিট</button>
+`;
+
+item.querySelector(".edit").onclick=()=>editProduct(d.id);
+item.querySelector(".delete").onclick=()=>deleteProduct(d.id);
+box.appendChild(item);
+});
+
+}catch(e){
+box.textContent=e.message;
+}
+}
 
 window.orderProduct=async id=>{
 if(!currentUser)return alert("আগে লগইন করুন");
+
 try{
 const u=await getDoc(doc(db,"users",currentUser.uid));
-if(!u.exists()||!u.data().approved)
-return alert("আপনার অ্যাকাউন্ট অনুমোদিত নয়");
+
+if(!u.exists()||u.data().approved!==true)
+return alert("আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়");
+
 await addDoc(collection(db,"orders"),{
-productId:id,userId:currentUser.uid,
-email:currentUser.email,status:"pending",
+productId:id,
+userId:currentUser.uid,
+email:currentUser.email,
+status:"pending",
 createdAt:serverTimestamp()
 });
+
 alert("অর্ডার আবেদন জমা হয়েছে");
+
 loadOrders();
-window.open("https://wa.me/8801888151474?text="+
-encodeURIComponent("Open BD অর্ডার। পণ্য ID: "+id));
-}catch(e){alert(e.message)}
+
+window.open(
+"https://wa.me/8801888151474?text="+
+encodeURIComponent("Open BD অর্ডার। পণ্য ID: "+id),
+"_blank"
+);
+
+}catch(e){
+alert(e.message);
+}
 };
 
 async function loadOrders(){
-if(!currentUser)return;
-try{
-const q=query(collection(db,"orders"),where("userId","==",currentUser.uid));
-const snap=await getDocs(q);
 const box=document.getElementById("orderList");
-box.innerHTML="";
-snap.forEach(d=>{
-box.innerHTML+=`<div class="card">অর্ডার: ${safe(d.id)}<br>অবস্থা: ${safe(d.data().status)}</div>`;
-});
-}catch(e){console.error(e)}
+
+if(!currentUser){
+box.innerHTML="অর্ডার দেখতে লগইন করুন।";
+return;
 }
+
+box.innerHTML="লোড হচ্ছে...";
+
+try{
+const q=query(
+collection(db,"orders"),
+where("userId","==",currentUser.uid)
+);
+
+const snap=await getDocs(q);
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="আপনার কোনো অর্ডার নেই।";
+return;
+}
+
+snap.forEach(d=>{
+const o=d.data();
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<p>অর্ডার আইডি: ${safe(d.id)}</p>
+<p>পণ্য আইডি: ${safe(o.productId)}</p>
+<p>অবস্থা: <span class="status">${safe(o.status)}</span></p>
+`;
+
+box.appendChild(item);
+});
+
+}catch(e){
+box.textContent=e.message;
+}
+}
+
+window.loadMembers=async()=>{
+if(!isAdmin())return;
+
+const box=document.getElementById("memberList");
+box.innerHTML="লোড হচ্ছে...";
+
+try{
+const snap=await getDocs(collection(db,"users"));
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="কোনো সদস্য নেই।";
+return;
+}
+
+snap.forEach(d=>{
+const u=d.data();
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<b>${safe(u.name)}</b>
+<p>${safe(u.email)}</p>
+<p>অবস্থা: ${u.approved?"অনুমোদিত":"অনুমোদিত নয়"}</p>
+<button class="approve ${u.approved?"secondary":"success"}">
+${u.approved?"অনুমোদন দেওয়া আছে":"অনুমোদন দিন"}
+</button>
+`;
+
+item.querySelector("button").onclick=async()=>{
+try{
+await updateDoc(doc(db,"users",d.id),{
+approved:!u.approved
+});
+alert("সদস্যের অবস্থা আপডেট হয়েছে");
+loadMembers();
+}catch(e){
+alert(e.message);
+}
+};
+
+box.appendChild(item);
+});
+
+}catch(e){
+box.textContent=e.message;
+}
+};
+
+window.loadAdminOrders=async()=>{
+if(!isAdmin())return;
+
+const box=document.getElementById("adminOrderList");
+box.innerHTML="লোড হচ্ছে...";
+
+try{
+const snap=await getDocs(collection(db,"orders"));
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="কোনো অর্ডার নেই।";
+return;
+}
+
+snap.forEach(d=>{
+const o=d.data();
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<p>অর্ডার: ${safe(d.id)}</p>
+<p>সদস্য: ${safe(o.email)}</p>
+<p>পণ্য ID: ${safe(o.productId)}</p>
+<p>বর্তমান অবস্থা: ${safe(o.status)}</p>
+<select>
+<option value="pending">অপেক্ষমাণ</option>
+<option value="confirmed">নিশ্চিত</option>
+<option value="completed">সম্পন্ন</option>
+<option value="cancelled">বাতিল</option>
+</select>
+<button>স্ট্যাটাস আপডেট</button>
+`;
+
+const select=item.querySelector("select");
+select.value=o.status||"pending";
+
+item.querySelector("button").onclick=async()=>{
+try{
+await updateDoc(doc(db,"orders",d.id),{
+status:select.value
+});
+alert("অর্ডার আপডেট হয়েছে");
+loadAdminOrders();
+}catch(e){
+alert(e.message);
+}
+};
+
+box.appendChild(item);
+});
+
+}catch(e){
+box.textContent=e.message;
+}
+};
 
 window.withdraw=async()=>{
 try{
 if(!currentUser)return alert("আগে লগইন করুন");
+
 const amount=Number(document.getElementById("amount").value);
+
 if(!Number.isInteger(amount)||amount<250||amount>50000)
 return alert("২৫০ থেকে ৫০,০০০ টাকার মধ্যে পূর্ণ সংখ্যা লিখুন");
+
 const u=await getDoc(doc(db,"users",currentUser.uid));
+
 if(!u.exists()||u.data().approved!==true)
 return alert("অ্যাকাউন্ট অনুমোদিত নয়");
+
 await addDoc(collection(db,"withdrawals"),{
-userId:currentUser.uid,email:currentUser.email,
-amount,status:"pending",createdAt:serverTimestamp()
+userId:currentUser.uid,
+email:currentUser.email,
+amount,
+status:"pending",
+createdAt:serverTimestamp()
 });
-alert("আবেদন জমা হয়েছে");
-}catch(e){alert(e.message)}
+
+document.getElementById("amount").value="";
+alert("আবেদন জমা হয়েছে।");
+
+}catch(e){
+alert(e.message);
+}
+};
+
+window.loadWithdrawals=async()=>{
+if(!isAdmin())return;
+
+const box=document.getElementById("adminWithdrawals");
+box.innerHTML="লোড হচ্ছে...";
+
+try{
+const snap=await getDocs(collection(db,"withdrawals"));
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="কোনো আবেদন নেই।";
+return;
+}
+
+snap.forEach(d=>{
+const w=d.data();
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<p>সদস্য: ${safe(w.email)}</p>
+<p>পরিমাণ: ৳${Number(w.amount)||0}</p>
+<p>অবস্থা: ${safe(w.status)}</p>
+<select>
+<option value="pending">অপেক্ষমাণ</option>
+<option value="approved">অনুমোদিত</option>
+<option value="rejected">বাতিল</option>
+<option value="paid">পরিশোধিত</option>
+</select>
+<button>স্ট্যাটাস আপডেট</button>
+`;
+
+const select=item.querySelector("select");
+select.value=w.status||"pending";
+
+item.querySelector("button").onclick=async()=>{
+try{
+await updateDoc(doc(db,"withdrawals",d.id),{
+status:select.value
+});
+alert("আবেদনের অবস্থা আপডেট হয়েছে");
+loadWithdrawals();
+}catch(e){
+alert(e.message);
+}
+};
+
+box.appendChild(item);
+});
+
+}catch(e){
+box.textContent=e.message;
+}
 };
 
 window.addNotice=async()=>{
 try{
-if(currentUser?.email!==ADMIN)return alert("অনুমতি নেই");
+if(!isAdmin())return alert("অনুমতি নেই");
+
 const message=document.getElementById("noticeText").value.trim();
 if(!message)return alert("নোটিশ লিখুন");
+
 await addDoc(collection(db,"notices"),{
-message,createdAt:serverTimestamp()
+message,
+createdAt:serverTimestamp()
 });
+
+document.getElementById("noticeText").value="";
 alert("নোটিশ প্রকাশ হয়েছে");
 loadNotices();
-}catch(e){alert(e.message)}
+
+}catch(e){
+alert(e.message);
+}
 };
 
 async function loadNotices(){
-try{
-const snap=await getDocs(collection(db,"notices"));
 const box=document.getElementById("notices");
 box.innerHTML="";
+
+try{
+const snap=await getDocs(collection(db,"notices"));
+
 snap.forEach(d=>{
-box.innerHTML+=`<div class="card"><h3>নোটিশ</h3>${safe(d.data().message)}</div>`;
+const item=document.createElement("div");
+item.className="card";
+item.innerHTML=`
+<h3>📢 নোটিশ</h3>
+<p>${safe(d.data().message)}</p>
+`;
+
+box.appendChild(item);
 });
-}catch(e){console.error(e)}
+
+}catch(e){
+console.error(e);
 }
+}
+
 </script>
 </body>
 </html>
