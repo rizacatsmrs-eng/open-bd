@@ -10,12 +10,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5f7;color:#222;font-family:Arial,sans-serif}
 header{background:#d71920;color:white;padding:18px;text-align:center}
-header h1{margin:0}
 nav{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:white;padding:10px;position:sticky;top:0;z-index:5}
 button{border:0;background:#d71920;color:white;padding:11px 14px;border-radius:7px;margin:3px;cursor:pointer}
-button.secondary{background:#555}
-button.danger{background:#a00000}
-button.success{background:#168044}
+.secondary{background:#555}
+.danger{background:#a00000}
+.success{background:#168044}
 input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
 main{max-width:1000px;margin:auto;padding:12px}
 .card{background:white;padding:15px;border-radius:10px;margin:12px 0;box-shadow:0 2px 6px #ddd;overflow-wrap:anywhere}
@@ -25,7 +24,7 @@ main{max-width:1000px;margin:auto;padding:12px}
 h2{color:#d71920}
 small{color:#666}
 hr{border:0;border-top:1px solid #ddd;margin:18px 0}
-.status{display:inline-block;background:#eee;padding:5px 9px;border-radius:5px;margin:5px 0}
+.status{display:inline-block;background:#eee;padding:5px 9px;border-radius:5px}
 footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
@@ -44,7 +43,8 @@ footer{text-align:center;padding:20px;color:#777}
 <button onclick="show('orders')">অর্ডার</button>
 <button onclick="show('withdraw')">উত্তোলন</button>
 <button onclick="show('support')">সাপোর্ট</button>
-<button onclick="logout()">লগআউট</button>
+<button id="adminNav" class="hidden" onclick="show('admin')">অ্যাডমিন</button>
+<button class="secondary" onclick="logout()">লগআউট</button>
 </nav>
 
 <main>
@@ -71,6 +71,7 @@ footer{text-align:center;padding:20px;color:#777}
 <input id="email" type="email" placeholder="ইমেইল">
 <input id="password" type="password" placeholder="পাসওয়ার্ড">
 <button onclick="login()">লগইন</button>
+<button class="secondary" onclick="resetPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
 
 <hr>
 <h3>নতুন অ্যাকাউন্ট</h3>
@@ -82,7 +83,9 @@ footer{text-align:center;padding:20px;color:#777}
 <h2>আমার অ্যাকাউন্ট</h2>
 <p id="userInfo"></p>
 <p id="approval"></p>
-<p><small>অ্যাকাউন্ট অনুমোদনের জন্য অ্যাডমিনের অপেক্ষা করুন।</small></p>
+<button id="verifyBtn" class="success hidden" onclick="resendVerification()">ভেরিফিকেশন ইমেইল আবার পাঠান</button>
+<button id="refreshVerifyBtn" class="secondary hidden" onclick="refreshVerification()">ইমেইল যাচাই করেছি - রিফ্রেশ</button>
+<p><small>ইমেইল যাচাই ও অ্যাকাউন্ট অনুমোদনের জন্য নির্দেশনা অনুসরণ করুন।</small></p>
 </div>
 
 </section>
@@ -104,16 +107,13 @@ footer{text-align:center;padding:20px;color:#777}
 <section id="support" class="hidden">
 <div class="card">
 <h2>সাপোর্ট</h2>
-<p>যেকোনো প্রয়োজনে যোগাযোগ করুন।</p>
 <a href="https://wa.me/8801888151474" target="_blank">WhatsApp Support</a>
 </div>
 </section>
 
 <section id="admin" class="hidden">
-
 <div class="card">
 <h2>🔐 অ্যাডমিন প্যানেল</h2>
-<p>Open BD ব্যবস্থাপনা</p>
 
 <h3>নতুন পণ্য যোগ করুন</h3>
 <input id="pname" placeholder="পণ্যের নাম">
@@ -133,7 +133,7 @@ footer{text-align:center;padding:20px;color:#777}
 
 <hr>
 <h3>সদস্য ব্যবস্থাপনা</h3>
-<button onclick="loadMembers()">সদস্য তালিকা রিফ্রেশ</button>
+<button onclick="loadMembers()">সদস্য রিফ্রেশ</button>
 <div id="memberList"></div>
 
 <hr>
@@ -142,10 +142,9 @@ footer{text-align:center;padding:20px;color:#777}
 <div id="adminOrderList"></div>
 
 <hr>
-<h3>উত্তোলন আবেদন ব্যবস্থাপনা</h3>
+<h3>উত্তোলন আবেদন</h3>
 <button onclick="loadWithdrawals()">আবেদন রিফ্রেশ</button>
 <div id="adminWithdrawals"></div>
-
 </div>
 </section>
 
@@ -164,7 +163,9 @@ createUserWithEmailAndPassword,
 signInWithEmailAndPassword,
 signOut,
 onAuthStateChanged,
-sendEmailVerification
+sendEmailVerification,
+sendPasswordResetEmail,
+reload
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
@@ -199,15 +200,21 @@ const db=getFirestore(app);
 const ADMIN="rizacatsmrs@gmail.com";
 let currentUser=null;
 
-window.show=id=>{
-document.querySelectorAll("main section")
-.forEach(s=>s.classList.add("hidden"));
-
-document.getElementById(id).classList.remove("hidden");
-
-if(id==="orders")loadOrders();
-if(id==="products")loadProducts();
+function errorMessage(e){
+const messages={
+"auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+"auth/invalid-email":"সঠিক ইমেইল লিখুন।",
+"auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।",
+"auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।",
+"auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আগে থেকেই আছে।",
+"auth/weak-password":"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
+"auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।",
+"auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+"auth/operation-not-allowed":"Firebase-এ Email/Password চালু করুন।",
+"auth/invalid-action-code":"ভেরিফিকেশন লিংকটি মেয়াদোত্তীর্ণ বা ভুল।"
 };
+return messages[e.code]||e.message||"একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+}
 
 function safe(s){
 return String(s??"").replace(/[&<>"']/g,c=>({
@@ -220,10 +227,37 @@ return String(s??"").replace(/[&<>"']/g,c=>({
 }
 
 function isAdmin(){
-return currentUser &&
+return !!currentUser &&
 currentUser.email===ADMIN &&
-currentUser.emailVerified;
+currentUser.emailVerified===true;
 }
+
+async function approvedMember(){
+if(!currentUser||!currentUser.emailVerified)return false;
+const u=await getDoc(doc(db,"users",currentUser.uid));
+return u.exists()&&u.data().approved===true;
+}
+
+window.show=id=>{
+document.querySelectorAll("main section")
+.forEach(s=>s.classList.add("hidden"));
+
+document.getElementById(id).classList.remove("hidden");
+
+if(id==="orders")loadOrders();
+if(id==="products")loadProducts();
+if(id==="admin"){
+if(!isAdmin()){
+alert("অ্যাডমিন অনুমতি নেই");
+show("account");
+return;
+}
+loadAdminProducts();
+loadMembers();
+loadAdminOrders();
+loadWithdrawals();
+}
+};
 
 window.register=async()=>{
 try{
@@ -234,83 +268,162 @@ const name=document.getElementById("name").value.trim();
 if(!name||!email||!password)
 return alert("সব তথ্য পূরণ করুন");
 
-const c=await createUserWithEmailAndPassword(
-auth,email,password
-);
+if(password.length<6)
+return alert("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+
+const c=await createUserWithEmailAndPassword(auth,email,password);
 
 await setDoc(doc(db,"users",c.user.uid),{
-name,
-email,
-approved:false,
-createdAt:serverTimestamp()
+name,email,approved:false,createdAt:serverTimestamp()
 });
 
 await sendEmailVerification(c.user);
 
-alert("রেজিস্ট্রেশন হয়েছে। ইমেইল যাচাই করুন এবং অ্যাডমিন অনুমোদনের অপেক্ষা করুন।");
+alert("অ্যাকাউন্ট তৈরি হয়েছে। Gmail খুলে ভেরিফিকেশন ইমেইল যাচাই করুন।");
 
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 window.login=async()=>{
 try{
-await signInWithEmailAndPassword(
-auth,
-document.getElementById("email").value.trim(),
-document.getElementById("password").value
-);
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+if(!email||!password)return alert("ইমেইল ও পাসওয়ার্ড লিখুন");
+
+await signInWithEmailAndPassword(auth,email,password);
+
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
-window.logout=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
-currentUser=user;
-
-document.getElementById("authBox")
-.classList.toggle("hidden",!!user);
-
-document.getElementById("userBox")
-.classList.toggle("hidden",!user);
-
-document.getElementById("admin")
-.classList.toggle("hidden",!isAdmin());
-
-if(user){
-document.getElementById("userInfo").textContent=
-user.email;
-
-document.getElementById("welcomeUser").textContent=
-"স্বাগতম: "+user.email;
-
+window.resetPassword=async()=>{
 try{
-const u=await getDoc(doc(db,"users",user.uid));
+const email=document.getElementById("email").value.trim();
 
+if(!email)return alert("আগে ইমেইল লিখুন");
+
+await sendPasswordResetEmail(auth,email);
+
+alert("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে। Inbox ও Spam দেখুন।");
+
+}catch(e){
+alert(errorMessage(e));
+}
+};
+
+window.resendVerification=async()=>{
+try{
+if(!currentUser)return alert("আগে লগইন করুন");
+
+await reload(currentUser);
+currentUser=auth.currentUser;
+
+if(currentUser.emailVerified){
+alert("ইমেইল ইতিমধ্যে যাচাই করা হয়েছে।");
+updateAccountUI();
+return;
+}
+
+await sendEmailVerification(currentUser);
+
+alert("ভেরিফিকেশন ইমেইল আবার পাঠানো হয়েছে। Gmail-এর Inbox ও Spam দেখুন।");
+
+}catch(e){
+alert(errorMessage(e));
+}
+};
+
+window.refreshVerification=async()=>{
+try{
+if(!currentUser)return;
+
+await reload(currentUser);
+currentUser=auth.currentUser;
+
+updateAccountUI();
+
+if(currentUser.emailVerified){
+alert("ইমেইল যাচাই সফল হয়েছে।");
+}else{
+alert("এখনো ইমেইল যাচাই হয়নি। Gmail থেকে Verify করুন।");
+}
+}catch(e){
+alert(errorMessage(e));
+}
+};
+
+window.logout=async()=>{
+try{
+await signOut(auth);
+show("home");
+}catch(e){
+alert(errorMessage(e));
+}
+};
+
+function updateAccountUI(){
+const user= currentUser;
+const authBox=document.getElementById("authBox");
+const userBox=document.getElementById("userBox");
+const adminNav=document.getElementById("adminNav");
+
+authBox.classList.toggle("hidden",!!user);
+userBox.classList.toggle("hidden",!user);
+adminNav.classList.toggle("hidden",!isAdmin());
+
+if(!user){
+document.getElementById("welcomeUser").textContent=
+"লগইন করে আপনার অ্যাকাউন্ট ব্যবহার করুন।";
+return;
+}
+
+document.getElementById("userInfo").textContent=user.email;
+document.getElementById("welcomeUser").textContent="স্বাগতম: "+user.email;
+
+const verifyBtn=document.getElementById("verifyBtn");
+const refreshBtn=document.getElementById("refreshVerifyBtn");
+
+verifyBtn.classList.toggle("hidden",user.emailVerified);
+refreshBtn.classList.toggle("hidden",user.emailVerified);
+
+if(!user.emailVerified){
+document.getElementById("approval").textContent=
+"প্রথমে আপনার ইমেইল যাচাই করুন।";
+}else if(isAdmin()){
+document.getElementById("approval").textContent=
+"অ্যাডমিন অ্যাকাউন্ট";
+}else{
+checkApproval();
+}
+}
+
+async function checkApproval(){
+if(!currentUser)return;
+try{
+const u=await getDoc(doc(db,"users",currentUser.uid));
 document.getElementById("approval").textContent=
 u.exists()&&u.data().approved===true
 ?"অ্যাকাউন্ট অনুমোদিত"
 :"অ্যাকাউন্ট অনুমোদনের অপেক্ষায়";
-
 }catch(e){
 document.getElementById("approval").textContent=
 "অ্যাকাউন্টের তথ্য পাওয়া যায়নি";
 }
+}
 
-if(isAdmin()){
+onAuthStateChanged(auth,async user=>{
+currentUser=user;
+updateAccountUI();
+
+if(user&&isAdmin()){
+loadAdminProducts();
 loadMembers();
 loadAdminOrders();
 loadWithdrawals();
-loadAdminProducts();
-}
-}else{
-document.getElementById("userInfo").textContent="";
-document.getElementById("approval").textContent="";
-document.getElementById("welcomeUser").textContent=
-"লগইন করে আপনার অ্যাকাউন্ট ব্যবহার করুন।";
 }
 
 loadProducts();
@@ -322,18 +435,18 @@ const box=document.getElementById("productList");
 box.innerHTML="পণ্য লোড হচ্ছে...";
 
 try{
-let q;
+let productQuery;
 
 if(isAdmin()){
-q=collection(db,"products");
+productQuery=collection(db,"products");
 }else{
-q=query(
+productQuery=query(
 collection(db,"products"),
 where("published","==",true)
 );
 }
 
-const snap=await getDocs(q);
+const snap=await getDocs(productQuery);
 box.innerHTML="";
 
 if(snap.empty){
@@ -343,7 +456,6 @@ return;
 
 snap.forEach(d=>{
 const p=d.data();
-
 const item=document.createElement("div");
 item.className="card product-card";
 
@@ -361,13 +473,13 @@ box.appendChild(item);
 
 }catch(e){
 console.error(e);
-box.textContent="পণ্য লোড করা যায়নি।";
+box.textContent="পণ্য লোড করা যায়নি: "+errorMessage(e);
 }
 }
 
 window.addProduct=async()=>{
 try{
-if(!isAdmin())return alert("অনুমতি নেই");
+if(!isAdmin())return alert("অ্যাডমিন অনুমতি নেই");
 
 const name=document.getElementById("pname").value.trim();
 const price=Number(document.getElementById("pprice").value);
@@ -378,10 +490,7 @@ if(!name||!Number.isFinite(price)||price<=0)
 return alert("সঠিক নাম ও দাম লিখুন");
 
 await addDoc(collection(db,"products"),{
-name,
-price,
-image,
-description,
+name,price,image,description,
 published:true,
 createdAt:serverTimestamp()
 });
@@ -396,7 +505,7 @@ loadProducts();
 loadAdminProducts();
 
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
@@ -406,11 +515,9 @@ if(!isAdmin())return alert("অনুমতি নেই");
 
 const ref=doc(db,"products",id);
 const snap=await getDoc(ref);
-
 if(!snap.exists())return alert("পণ্য পাওয়া যায়নি");
 
 const p=snap.data();
-
 const name=prompt("পণ্যের নাম",p.name);
 if(name===null)return;
 
@@ -425,9 +532,7 @@ const description=prompt("বিবরণ",p.description||"");
 if(description===null)return;
 
 await updateDoc(ref,{
-name:name.trim(),
-price,
-image:image.trim(),
+name:name.trim(),price,image:image.trim(),
 description:description.trim()
 });
 
@@ -436,13 +541,13 @@ loadProducts();
 loadAdminProducts();
 
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 window.deleteProduct=async id=>{
 if(!isAdmin())return alert("অনুমতি নেই");
-if(!confirm("এই পণ্যটি ডিলিট করবেন?"))return;
+if(!confirm("পণ্যটি ডিলিট করবেন?"))return;
 
 try{
 await deleteDoc(doc(db,"products",id));
@@ -450,7 +555,7 @@ alert("পণ্য ডিলিট হয়েছে");
 loadProducts();
 loadAdminProducts();
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
@@ -481,9 +586,8 @@ item.querySelector(".edit").onclick=()=>editProduct(d.id);
 item.querySelector(".delete").onclick=()=>deleteProduct(d.id);
 box.appendChild(item);
 });
-
 }catch(e){
-box.textContent=e.message;
+box.textContent=errorMessage(e);
 }
 }
 
@@ -491,10 +595,12 @@ window.orderProduct=async id=>{
 if(!currentUser)return alert("আগে লগইন করুন");
 
 try{
-const u=await getDoc(doc(db,"users",currentUser.uid));
+if(!await approvedMember())
+return alert("ইমেইল যাচাই ও অ্যাকাউন্ট অনুমোদন প্রয়োজন।");
 
-if(!u.exists()||u.data().approved!==true)
-return alert("আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়");
+const p=await getDoc(doc(db,"products",id));
+if(!p.exists()||p.data().published!==true)
+return alert("পণ্যটি এখন পাওয়া যাচ্ছে না।");
 
 await addDoc(collection(db,"orders"),{
 productId:id,
@@ -505,7 +611,6 @@ createdAt:serverTimestamp()
 });
 
 alert("অর্ডার আবেদন জমা হয়েছে");
-
 loadOrders();
 
 window.open(
@@ -515,7 +620,7 @@ encodeURIComponent("Open BD অর্ডার। পণ্য ID: "+id),
 );
 
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
@@ -530,6 +635,11 @@ return;
 box.innerHTML="লোড হচ্ছে...";
 
 try{
+if(!isAdmin()&&!await approvedMember()){
+box.textContent="অর্ডার দেখতে ইমেইল যাচাই ও অ্যাকাউন্ট অনুমোদন প্রয়োজন।";
+return;
+}
+
 const q=query(
 collection(db,"orders"),
 where("userId","==",currentUser.uid)
@@ -547,18 +657,15 @@ snap.forEach(d=>{
 const o=d.data();
 const item=document.createElement("div");
 item.className="card";
-
 item.innerHTML=`
 <p>অর্ডার আইডি: ${safe(d.id)}</p>
 <p>পণ্য আইডি: ${safe(o.productId)}</p>
 <p>অবস্থা: <span class="status">${safe(o.status)}</span></p>
 `;
-
 box.appendChild(item);
 });
-
 }catch(e){
-box.textContent=e.message;
+box.textContent=errorMessage(e);
 }
 }
 
@@ -587,7 +694,7 @@ item.innerHTML=`
 <p>${safe(u.email)}</p>
 <p>অবস্থা: ${u.approved?"অনুমোদিত":"অনুমোদিত নয়"}</p>
 <button class="approve ${u.approved?"secondary":"success"}">
-${u.approved?"অনুমোদন দেওয়া আছে":"অনুমোদন দিন"}
+${u.approved?"অনুমোদন বাতিল":"অনুমোদন দিন"}
 </button>
 `;
 
@@ -599,15 +706,14 @@ approved:!u.approved
 alert("সদস্যের অবস্থা আপডেট হয়েছে");
 loadMembers();
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 box.appendChild(item);
 });
-
 }catch(e){
-box.textContent=e.message;
+box.textContent=errorMessage(e);
 }
 };
 
@@ -656,15 +762,14 @@ status:select.value
 alert("অর্ডার আপডেট হয়েছে");
 loadAdminOrders();
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 box.appendChild(item);
 });
-
 }catch(e){
-box.textContent=e.message;
+box.textContent=errorMessage(e);
 }
 };
 
@@ -677,10 +782,8 @@ const amount=Number(document.getElementById("amount").value);
 if(!Number.isInteger(amount)||amount<250||amount>50000)
 return alert("২৫০ থেকে ৫০,০০০ টাকার মধ্যে পূর্ণ সংখ্যা লিখুন");
 
-const u=await getDoc(doc(db,"users",currentUser.uid));
-
-if(!u.exists()||u.data().approved!==true)
-return alert("অ্যাকাউন্ট অনুমোদিত নয়");
+if(!await approvedMember())
+return alert("ইমেইল যাচাই ও অ্যাকাউন্ট অনুমোদন প্রয়োজন।");
 
 await addDoc(collection(db,"withdrawals"),{
 userId:currentUser.uid,
@@ -692,9 +795,8 @@ createdAt:serverTimestamp()
 
 document.getElementById("amount").value="";
 alert("আবেদন জমা হয়েছে।");
-
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
@@ -742,21 +844,20 @@ status:select.value
 alert("আবেদনের অবস্থা আপডেট হয়েছে");
 loadWithdrawals();
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 box.appendChild(item);
 });
-
 }catch(e){
-box.textContent=e.message;
+box.textContent=errorMessage(e);
 }
 };
 
 window.addNotice=async()=>{
 try{
-if(!isAdmin())return alert("অনুমতি নেই");
+if(!isAdmin())return alert("অ্যাডমিন অনুমতি নেই");
 
 const message=document.getElementById("noticeText").value.trim();
 if(!message)return alert("নোটিশ লিখুন");
@@ -769,15 +870,19 @@ createdAt:serverTimestamp()
 document.getElementById("noticeText").value="";
 alert("নোটিশ প্রকাশ হয়েছে");
 loadNotices();
-
 }catch(e){
-alert(e.message);
+alert(errorMessage(e));
 }
 };
 
 async function loadNotices(){
 const box=document.getElementById("notices");
 box.innerHTML="";
+
+if(!currentUser){
+box.textContent="নোটিশ দেখতে লগইন করুন।";
+return;
+}
 
 try{
 const snap=await getDocs(collection(db,"notices"));
@@ -789,12 +894,10 @@ item.innerHTML=`
 <h3>📢 নোটিশ</h3>
 <p>${safe(d.data().message)}</p>
 `;
-
 box.appendChild(item);
 });
-
 }catch(e){
-console.error(e);
+box.textContent="নোটিশ লোড করা যায়নি।";
 }
 }
 
