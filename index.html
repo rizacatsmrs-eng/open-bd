@@ -1,67 +1,223 @@
 <style>
-*{box-sizing:border-box}
-:root{--red:#e50920;--dark:#222;--bg:#f6f6fb}
-body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
-header{
-background:linear-gradient(120deg,#c90018,#ff263d);
-color:white;padding:18px 14px;text-align:left;
-border-radius:0 0 22px 22px;
+* {
+  box-sizing: border-box;
 }
-header h1{margin:0;font-size:29px;font-weight:800}
-header p{margin:5px 0 0;font-weight:bold}
-nav{
-display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;
-background:white;padding:12px 8px;position:sticky;top:0;
-z-index:5;box-shadow:0 3px 12px #00000012;
+
+:root {
+  --red: #e50920;
+  --dark: #222;
+  --bg: #f6f6fb;
+  --white: #fff;
 }
-button{
-border:0;background:var(--red);color:white;
-padding:12px 16px;border-radius:12px;
-margin:3px;cursor:pointer;font-weight:bold;
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--dark);
+  font-family: Arial, sans-serif;
 }
-button:active{transform:scale(.97)}
-.secondary{background:#555}
-.danger{background:#a00000}
-.success{background:#168044}
-input,textarea,select{
-width:100%;padding:13px;margin:7px 0;
-border:1px solid #ddd;border-radius:11px;
-font-size:15px;background:white;
+
+/* Header */
+header {
+  background: linear-gradient(120deg, #c90018, #ff263d);
+  color: white;
+  padding: 20px 16px;
+  text-align: left;
+  border-radius: 0 0 22px 22px;
 }
-main{max-width:1100px;margin:auto;padding:12px}
-.card{
-background:white;padding:16px;border-radius:17px;
-margin:12px 0;box-shadow:0 3px 14px #0000000c;
-overflow-wrap:anywhere;
+
+header h1 {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 800;
 }
-.grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px;
+
+header p {
+  margin: 6px 0 0;
+  font-weight: bold;
 }
-.product-card{padding:10px}
-.product-card img{
-width:100%;height:155px;object-fit:contain;
-background:#fafafa;border-radius:12px;
+
+/* Navigation */
+nav {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  background: white;
+  padding: 12px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: 0 3px 12px #00000012;
 }
-.product-card h3{font-size:16px}
-.product-card button{width:100%;margin:5px 0}
-.hidden{display:none!important}
-h2{color:var(--red)}
-small{color:#666}
-hr{border:0;border-top:1px solid #eee;margin:18px 0}
-.status{display:inline-block;background:#eee;padding:5px 9px;border-radius:7px}
-footer{text-align:center;padding:22px;color:#777}
-#home .card:first-child{
-background:linear-gradient(120deg,#ffe4ed,#fff);
-padding:25px 18px;border:1px solid #ffd1dc;
+
+nav button {
+  flex-shrink: 0;
 }
-#home .card:first-child h2{font-size:25px}
-#searchBox{
-border:2px solid #ffe0e5;border-radius:30px;
-padding:14px 18px;background:white;
+
+/* Buttons */
+button {
+  border: 0;
+  background: var(--red);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin: 3px;
+  cursor: pointer;
+  font-weight: bold;
 }
-@media(min-width:650px){
-.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+button:active {
+  transform: scale(.97);
 }
-</style>
+
+.secondary {
+  background: #555;
+}
+
+.danger {
+  background: #a00000;
+}
+
+.success {
+  background: #168044;
+}
+
+/* Forms */
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #ddd;
+  border-radius: 11px;
+  font-size: 15px;
+  background: white;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+/* Main layout */
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 12px;
+}
+
+/* Cards */
+.card {
+  background: white;
+  padding: 16px;
+  border-radius: 17px;
+  margin: 12px 0;
+  box-shadow: 0 3px 14px #0000000c;
+  overflow-wrap: anywhere;
+}
+
+/* Product grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.product-card {
+  padding: 10px;
+}
+
+.product-card img {
+  width: 100%;
+  height: 155px;
+  object-fit: contain;
+  background: #fafafa;
+  border-radius: 12px;
+}
+
+.product-card h3 {
+  font-size: 16px;
+}
+
+.product-card button {
+  width: 100%;
+  margin: 5px 0;
+}
+
+/* Home page */
+#home .card:first-child {
+  background: linear-gradient(120deg, #ffe4ed, #fff);
+  padding: 25px 18px;
+  border: 1px solid #ffd1dc;
+}
+
+#home .card:first-child h2 {
+  font-size: 25px;
+}
+
+/* Search */
+#searchBox {
+  border: 2px solid #ffe0e5;
+  border-radius: 30px;
+  padding: 14px 18px;
+  background: white;
+}
+
+#searchBox input {
+  border: 0;
+  outline: none;
+  margin: 0;
+  background: transparent;
+}
+
+/* Headings */
+h2 {
+  color: var(--red);
+}
+
+h3 {
+  line-height: 1.4;
+}
+
+small {
+  color: #666;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+  margin: 18px 0;
+}
+
+/* Status */
+.status {
+  display: inline-block;
+  background: #eee;
+  padding: 5px 9px;
+  border-radius: 7px;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #777;
+}
+
+/* Hidden sections */
+.hidden {
+  display: none !important;
+}
+
+/* Desktop */
+@media (min-width: 650px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  main {
+    padding: 20px;
+  }
+}
+  </style>
